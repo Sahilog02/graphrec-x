@@ -1,0 +1,38 @@
+# Core
+numpy>=1.26
+pandas>=2.2
+pyyaml>=6.0
+python-dotenv>=1.0
+tqdm>=4.66
+scikit-learn>=1.4
+
+# Graph / deep learning
+torch>=2.2
+torch-geometric>=2.5
+# torch-scatter / torch-sparse are optional accelerators for PyG.
+# Install separately matching your torch+cuda build if you want them:
+# pip install torch-scatter torch-sparse -f https://data.pyg.org/whl/torch-${TORCH_VERSION}+${CUDA}.html
+
+# Retrieval
+faiss-cpu>=1.8.0
+
+# Ranking
+lightgbm>=4.3
+
+# Data source
+datasets>=2.19          # HuggingFace datasets, used to pull Amazon Reviews 2023
+
+# Serving
+fastapi>=0.111
+uvicorn[standard]>=0.30
+redis>=5.0
+pydantic>=2.7
+
+# Experiment tracking
+mlflow>=2.13
+
+# Load testing
+locust>=2.27
+
+# Testing
+pytest>=8.2

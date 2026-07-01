@@ -1,0 +1,61 @@
+# Fast-iteration config. Goal: get REAL Recall@K / NDCG@K / Hit Rate@K and a
+# REAL latency number on the board in well under an hour on a free Colab/Kaggle
+# GPU (or even CPU), so your CV bullets are backed by something you actually ran —
+# not placeholders. Once this works end to end, copy config.yaml, bump the
+# numbers below back up, and rerun for your "real" reported results.
+#
+# Usage: pass --config config/fast_config.yaml to every script, e.g.
+#   python -m src.data.preprocess --category All_Beauty --config config/fast_config.yaml
+#   python -m src.data.build_graph --config config/fast_config.yaml
+#   python -m src.training.train_gnn --config config/fast_config.yaml
+#   python -m src.training.train_two_tower --config config/fast_config.yaml
+#   python -m src.training.train_ranker --config config/fast_config.yaml
+#   python -m src.evaluation.ablation --config config/fast_config.yaml --sample_users 200
+# Or just: bash scripts/run_pipeline_fast.sh All_Beauty
+
+dataset:
+  category: "All_Beauty"
+  k_core: 3                       # lower than the default 5 — small categories don't have much density to spare
+  max_interactions: 20000         # small enough to download + preprocess in a couple minutes
+
+paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  artifacts_dir: "data/processed/artifacts"
+
+graph:
+  use_categories: true
+  use_brands: true
+  negative_sampling_ratio: 1
+
+gnn:
+  hidden_channels: 64             # half the default width
+  out_channels: 32
+  num_layers: 2
+  conv_type: "sage"               # GAT is slower per epoch; stick to SAGE for the fast pass
+  dropout: 0.2
+  lr: 0.005                       # higher LR since we're only running a few epochs
+  epochs: 3                       # default is 15 — this is enough to see a real (if rough) val_auc trend
+  batch_size: 512
+
+two_tower:
+  embedding_dim: 32
+  hidden_dim: 64
+  lr: 0.005
+  epochs: 3                       # default is 10
+  batch_size: 256
+  in_batch_negatives: true
+
+ranker:
+  num_leaves: 31                  # default is 63 — fewer leaves, less overfitting risk on tiny data
+  learning_rate: 0.1
+  n_estimators: 50                # default is 300
+  early_stopping_rounds: 10
+
+funnel:
+  stage1_k: 100                   # default is 500 — a small category won't have 500 items to begin with
+  stage2_k: 30                    # default is 100
+  final_k: 10
+
+evaluation:
+  k_values: [5, 10]               # drop @20, not enough candidates at this scale for it to mean much

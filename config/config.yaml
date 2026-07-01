@@ -1,0 +1,46 @@
+dataset:
+  category: "All_Beauty"          # swap for a bigger category once the pipeline works end to end
+  k_core: 5                       # drop users/items with fewer than this many interactions
+  max_interactions: 500000        # cap to keep training fast on free-tier GPUs
+
+paths:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  artifacts_dir: "data/processed/artifacts"
+
+graph:
+  use_categories: true
+  use_brands: true
+  negative_sampling_ratio: 1      # negatives per positive edge
+
+gnn:
+  hidden_channels: 128
+  out_channels: 64
+  num_layers: 2
+  conv_type: "sage"               # "sage" or "gat"
+  dropout: 0.2
+  lr: 0.001
+  epochs: 15
+  batch_size: 2048
+
+two_tower:
+  embedding_dim: 64
+  hidden_dim: 128
+  lr: 0.001
+  epochs: 10
+  batch_size: 1024
+  in_batch_negatives: true
+
+ranker:
+  num_leaves: 63
+  learning_rate: 0.05
+  n_estimators: 300
+  early_stopping_rounds: 20
+
+funnel:
+  stage1_k: 500
+  stage2_k: 100
+  final_k: 10
+
+evaluation:
+  k_values: [5, 10, 20]
